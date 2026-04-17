@@ -1,0 +1,104 @@
+﻿@page "/schetchiks/edit"
+@using Microsoft.EntityFrameworkCore
+@using PokazanieApp.Data
+@inject IDbContextFactory<PokazanieApp.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Edit</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>Schetchik</h2>
+<hr />
+@if (Schetchik is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post" Model="Schetchik" OnValidSubmit="UpdateSchetchik" FormName="edit" Enhance>
+                <DataAnnotationsValidator />
+                <ValidationSummary role="alert"/>
+                <input type="hidden" name="Schetchik.KodSchetchika" value="@Schetchik.KodSchetchika" />
+                <div class="mb-3">
+                    <label for="nomerschetchika" class="form-label">NomerSchetchika:</label>
+                    <InputText id="nomerschetchika" @bind-Value="Schetchik.NomerSchetchika" class="form-control" />
+                    <ValidationMessage For="() => Schetchik.NomerSchetchika" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="tipschetchika" class="form-label">TipSchetchika:</label>
+                    <InputText id="tipschetchika" @bind-Value="Schetchik.TipSchetchika" class="form-control" />
+                    <ValidationMessage For="() => Schetchik.TipSchetchika" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="dataustanovki" class="form-label">DataUstanovki:</label>
+                    <InputDate id="dataustanovki" @bind-Value="Schetchik.DataUstanovki" class="form-control" />
+                    <ValidationMessage For="() => Schetchik.DataUstanovki" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="kodabonenta" class="form-label">KodAbonenta:</label>
+                    <InputNumber id="kodabonenta" @bind-Value="Schetchik.KodAbonenta" class="form-control" />
+                    <ValidationMessage For="() => Schetchik.KodAbonenta" class="text-danger" />
+                </div>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="/schetchiks">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    private int KodSchetchika { get; set; }
+
+    [SupplyParameterFromForm]
+    private Schetchik? Schetchik { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        Schetchik ??= await context.Schetchiks.FirstOrDefaultAsync(m => m.KodSchetchika == KodSchetchika);
+
+        if (Schetchik is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    // To protect from overposting attacks, enable the specific properties you want to bind to.
+    // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task UpdateSchetchik()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Attach(Schetchik!).State = EntityState.Modified;
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!SchetchikExists(Schetchik!.KodSchetchika))
+            {
+                NavigationManager.NavigateTo("notfound");
+            }
+            else
+            {
+                throw;
+            }
+        }
+
+        NavigationManager.NavigateTo("/schetchiks");
+    }
+
+    private bool SchetchikExists(int kodschetchika)
+    {
+        using var context = DbFactory.CreateDbContext();
+        return context.Schetchiks.Any(e => e.KodSchetchika == kodschetchika);
+    }
+}

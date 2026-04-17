@@ -1,0 +1,61 @@
+﻿@page "/schetchiks/create"
+@using Microsoft.EntityFrameworkCore
+@using PokazanieApp.Data
+@inject IDbContextFactory<PokazanieApp.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create</PageTitle>
+
+<h1>Create</h1>
+
+<h2>Schetchik</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="Schetchik" OnValidSubmit="AddSchetchik" FormName="create" Enhance>
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert"/>
+            <div class="mb-3">
+                <label for="nomerschetchika" class="form-label">NomerSchetchika:</label> 
+                <InputText id="nomerschetchika" @bind-Value="Schetchik.NomerSchetchika" class="form-control" /> 
+                <ValidationMessage For="() => Schetchik.NomerSchetchika" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="tipschetchika" class="form-label">TipSchetchika:</label> 
+                <InputText id="tipschetchika" @bind-Value="Schetchik.TipSchetchika" class="form-control" /> 
+                <ValidationMessage For="() => Schetchik.TipSchetchika" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="dataustanovki" class="form-label">DataUstanovki:</label> 
+                <InputDate id="dataustanovki" @bind-Value="Schetchik.DataUstanovki" class="form-control" /> 
+                <ValidationMessage For="() => Schetchik.DataUstanovki" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="kodabonenta" class="form-label">KodAbonenta:</label> 
+                <InputNumber id="kodabonenta" @bind-Value="Schetchik.KodAbonenta" class="form-control" /> 
+                <ValidationMessage For="() => Schetchik.KodAbonenta" class="text-danger" /> 
+            </div>        
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/schetchiks">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private Schetchik Schetchik { get; set; } = default!;
+
+    protected override void OnInitialized() => Schetchik ??= new();
+
+    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task AddSchetchik()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Schetchiks.Add(Schetchik);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/schetchiks");
+    }
+}

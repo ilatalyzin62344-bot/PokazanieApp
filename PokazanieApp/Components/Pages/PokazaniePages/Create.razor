@@ -1,0 +1,56 @@
+﻿@page "/pokazanies/create"
+@using Microsoft.EntityFrameworkCore
+@using PokazanieApp.Data
+@inject IDbContextFactory<PokazanieApp.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create</PageTitle>
+
+<h1>Create</h1>
+
+<h2>Pokazanie</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="Pokazanie" OnValidSubmit="AddPokazanie" FormName="create" Enhance>
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert"/>
+            <div class="mb-3">
+                <label for="kodschetchika" class="form-label">KodSchetchika:</label> 
+                <InputNumber id="kodschetchika" @bind-Value="Pokazanie.KodSchetchika" class="form-control" /> 
+                <ValidationMessage For="() => Pokazanie.KodSchetchika" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="datapokazaniya" class="form-label">DataPokazaniya:</label> 
+                <InputDate id="datapokazaniya" @bind-Value="Pokazanie.DataPokazaniya" class="form-control" /> 
+                <ValidationMessage For="() => Pokazanie.DataPokazaniya" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="znacheniepokazaniya" class="form-label">ZnacheniePokazaniya:</label> 
+                <InputNumber id="znacheniepokazaniya" @bind-Value="Pokazanie.ZnacheniePokazaniya" class="form-control" /> 
+                <ValidationMessage For="() => Pokazanie.ZnacheniePokazaniya" class="text-danger" /> 
+            </div>        
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/pokazanies">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private Pokazanie Pokazanie { get; set; } = default!;
+
+    protected override void OnInitialized() => Pokazanie ??= new();
+
+    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task AddPokazanie()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Pokazanies.Add(Pokazanie);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/pokazanies");
+    }
+}

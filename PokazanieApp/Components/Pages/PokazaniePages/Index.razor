@@ -1,0 +1,38 @@
+﻿@page "/pokazanies"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using PokazanieApp.Data
+@using PokazanieApp.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<PokazanieApp.Data.ApplicationDbContext> DbFactory
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="pokazanies/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.Pokazanies">
+    <PropertyColumn Property="pokazanie => pokazanie.KodSchetchika" />
+    <PropertyColumn Property="pokazanie => pokazanie.DataPokazaniya" />
+    <PropertyColumn Property="pokazanie => pokazanie.ZnacheniePokazaniya" />
+
+    <TemplateColumn Context="pokazanie">
+        <a href="@($"pokazanies/edit?kodpokazaniya={pokazanie.KodPokazaniya}")">Edit</a> |
+        <a href="@($"pokazanies/details?kodpokazaniya={pokazanie.KodPokazaniya}")">Details</a> |
+        <a href="@($"pokazanies/delete?kodpokazaniya={pokazanie.KodPokazaniya}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private ApplicationDbContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

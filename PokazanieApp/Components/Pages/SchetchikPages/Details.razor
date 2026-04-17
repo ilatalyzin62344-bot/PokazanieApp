@@ -1,0 +1,52 @@
+﻿@page "/schetchiks/details"
+@using Microsoft.EntityFrameworkCore
+@using PokazanieApp.Data
+@inject IDbContextFactory<PokazanieApp.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>Schetchik</h2>
+    <hr />
+    @if (schetchik is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">NomerSchetchika</dt>
+            <dd class="col-sm-10">@schetchik.NomerSchetchika</dd>
+            <dt class="col-sm-2">TipSchetchika</dt>
+            <dd class="col-sm-10">@schetchik.TipSchetchika</dd>
+            <dt class="col-sm-2">DataUstanovki</dt>
+            <dd class="col-sm-10">@schetchik.DataUstanovki</dd>
+            <dt class="col-sm-2">KodAbonenta</dt>
+            <dd class="col-sm-10">@schetchik.KodAbonenta</dd>
+        </dl>
+        <div>
+            <a href="@($"/schetchiks/edit?kodschetchika={schetchik.KodSchetchika}")">Edit</a> |
+            <a href="@($"/schetchiks")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private Schetchik? schetchik;
+
+    [SupplyParameterFromQuery]
+    private int KodSchetchika { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        schetchik = await context.Schetchiks.FirstOrDefaultAsync(m => m.KodSchetchika == KodSchetchika);
+
+        if (schetchik is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+}

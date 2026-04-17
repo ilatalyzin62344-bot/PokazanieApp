@@ -1,0 +1,50 @@
+﻿@page "/pokazanies/details"
+@using Microsoft.EntityFrameworkCore
+@using PokazanieApp.Data
+@inject IDbContextFactory<PokazanieApp.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>Pokazanie</h2>
+    <hr />
+    @if (pokazanie is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">KodSchetchika</dt>
+            <dd class="col-sm-10">@pokazanie.KodSchetchika</dd>
+            <dt class="col-sm-2">DataPokazaniya</dt>
+            <dd class="col-sm-10">@pokazanie.DataPokazaniya</dd>
+            <dt class="col-sm-2">ZnacheniePokazaniya</dt>
+            <dd class="col-sm-10">@pokazanie.ZnacheniePokazaniya</dd>
+        </dl>
+        <div>
+            <a href="@($"/pokazanies/edit?kodpokazaniya={pokazanie.KodPokazaniya}")">Edit</a> |
+            <a href="@($"/pokazanies")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private Pokazanie? pokazanie;
+
+    [SupplyParameterFromQuery]
+    private int KodPokazaniya { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        pokazanie = await context.Pokazanies.FirstOrDefaultAsync(m => m.KodPokazaniya == KodPokazaniya);
+
+        if (pokazanie is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+}

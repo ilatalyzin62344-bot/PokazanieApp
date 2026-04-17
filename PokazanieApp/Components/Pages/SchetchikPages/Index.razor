@@ -1,0 +1,39 @@
+﻿@page "/schetchiks"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using PokazanieApp.Data
+@using PokazanieApp.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<PokazanieApp.Data.ApplicationDbContext> DbFactory
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="schetchiks/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.Schetchiks">
+    <PropertyColumn Property="schetchik => schetchik.NomerSchetchika" />
+    <PropertyColumn Property="schetchik => schetchik.TipSchetchika" />
+    <PropertyColumn Property="schetchik => schetchik.DataUstanovki" />
+    <PropertyColumn Property="schetchik => schetchik.KodAbonenta" />
+
+    <TemplateColumn Context="schetchik">
+        <a href="@($"schetchiks/edit?kodschetchika={schetchik.KodSchetchika}")">Edit</a> |
+        <a href="@($"schetchiks/details?kodschetchika={schetchik.KodSchetchika}")">Details</a> |
+        <a href="@($"schetchiks/delete?kodschetchika={schetchik.KodSchetchika}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private ApplicationDbContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

@@ -1,0 +1,67 @@
+﻿@page "/schetchiks/delete"
+@using Microsoft.EntityFrameworkCore
+@using PokazanieApp.Data
+@inject IDbContextFactory<PokazanieApp.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Delete</PageTitle>
+
+<h1>Delete</h1>
+
+<p>Are you sure you want to delete this?</p>
+<div>
+    <h2>Schetchik</h2>
+    <hr />
+    @if (schetchik is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">NomerSchetchika</dt>
+            <dd class="col-sm-10">@schetchik.NomerSchetchika</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">TipSchetchika</dt>
+            <dd class="col-sm-10">@schetchik.TipSchetchika</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">DataUstanovki</dt>
+            <dd class="col-sm-10">@schetchik.DataUstanovki</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">KodAbonenta</dt>
+            <dd class="col-sm-10">@schetchik.KodAbonenta</dd>
+        </dl>
+        <EditForm method="post" Model="schetchik" OnValidSubmit="DeleteSchetchik" FormName="delete" Enhance>
+            <button type="submit" class="btn btn-danger" disabled="@(schetchik is null)">Delete</button> |
+            <a href="/schetchiks">Back to List</a>
+        </EditForm>
+    }
+</div>
+
+@code {
+    private Schetchik? schetchik;
+
+    [SupplyParameterFromQuery]
+    private int KodSchetchika { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        schetchik = await context.Schetchiks.FirstOrDefaultAsync(m => m.KodSchetchika == KodSchetchika);
+
+        if (schetchik is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    private async Task DeleteSchetchik()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Schetchiks.Remove(schetchik!);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/schetchiks");
+    }
+}
